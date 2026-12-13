@@ -1,184 +1,307 @@
+
 <!DOCTYPE html>
 <html lang="hi">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#101323">
 <title>Habib AI Video Editor Pro</title>
 <style>
-:root{--bg:#0c0d18;--panel:#191b2d;--panel2:#22253b;--purple:#713cff;--blue:#2864ff;--cyan:#00d7ee;--text:#f7f7ff;--muted:#b9bad0}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px Arial,sans-serif}
-header{padding:20px 14px;text-align:center;background:linear-gradient(110deg,#6418e8,#a000ed);font-size:23px;font-weight:800}
-main{max-width:850px;margin:auto;padding:16px}
-h2{font-size:22px;margin:0 0 16px}h3{margin:0 0 14px;font-size:19px}
-.card{background:var(--panel);border:1px solid #292c46;border-radius:18px;padding:18px;margin:16px 0}
-#stage{background:#05060b;border:2px solid #8148ff;border-radius:18px;overflow:hidden;position:relative;min-height:220px;display:grid;place-items:center}
-#video{display:block;width:100%;max-height:55vh;background:#05060b}
-#overlay{position:absolute;left:5%;right:5%;bottom:10%;text-align:center;font-size:28px;font-weight:bold;color:white;text-shadow:2px 2px 5px #000;pointer-events:none;white-space:pre-wrap}
-.placeholder{color:#ddd;text-align:center;padding:60px 10px}
-button,.filelabel{border:0;border-radius:12px;padding:14px 12px;background:var(--purple);color:white;font-weight:700;font-size:16px;cursor:pointer;display:block;width:100%;margin:9px 0;text-align:center}
-button:disabled{opacity:.45;cursor:not-allowed}.green{background:#079d70}.orange{background:#e88712}.pink{background:#e52e72}.blue{background:#285dff}.gray{background:#393d59}
-input[type=file]{display:none}input[type=text],textarea,select{width:100%;padding:12px;border-radius:10px;border:1px solid #454965;background:#101323;color:white;font-size:16px}
-textarea{min-height:80px;resize:vertical}label{display:block;color:var(--muted);margin:14px 0 7px}
-input[type=range]{width:100%;accent-color:#168cff}input[type=number]{width:100%;padding:10px;border-radius:8px;background:#101323;color:white;border:1px solid #454965}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.small{font-size:13px;color:var(--muted);line-height:1.5}
-.status{padding:11px;background:#101323;border-radius:10px;color:#c9d4ff;min-height:42px;line-height:1.4}
-.progress{height:8px;background:#343750;border-radius:8px;overflow:hidden}.progress span{height:100%;width:0;background:#00d7ee;display:block}
+:root{--bg:#0c0d18;--panel:#191b2d;--accent:#168cff;--text:#fff}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,sans-serif}
+header{text-align:center;padding:22px 12px;background:#15172a;border-bottom:1px solid #333}
+header h1{margin:0;color:#55aaff;font-size:25px}
+header p{color:#bbb}
+main{max-width:850px;margin:auto;padding:14px}
+.card{background:var(--panel);padding:15px;border:1px solid #34364b;border-radius:14px;margin-bottom:14px}
+h2{font-size:19px;margin:0 0 14px}
+#stage{position:relative;background:#05060b;border-radius:12px;overflow:hidden;min-height:220px;display:flex;align-items:center;justify-content:center}
+#video{display:block;width:100%;max-height:55vh;object-fit:contain}
+#overlay{position:absolute;left:5%;right:5%;bottom:12%;text-align:center;font-size:28px;font-weight:bold;color:white;text-shadow:2px 2px 5px black;pointer-events:none;overflow-wrap:anywhere}
+.placeholder{color:#aaa;text-align:center;padding:55px 10px}
+button,.filelabel{border:0;border-radius:10px;padding:12px 15px;background:var(--accent);color:white;font-weight:bold;cursor:pointer;display:inline-block;margin:4px}
+button.secondary{background:#393d55}
+button.danger{background:#b93445}
+button:disabled{opacity:.45}
+input[type=file]{display:none}
+input[type=text],input[type=number],select,textarea{width:100%;padding:11px;border-radius:8px;border:1px solid #454960;background:#101323;color:white;margin:5px 0 12px}
+textarea{min-height:75px}
+input[type=range]{width:100%;accent-color:#168cff}
+label{display:block;color:#ddd;margin-top:10px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.status{padding:10px;background:#101323;border-radius:8px;color:#a9d5ff;margin-top:10px}
 .tools{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .tools button{margin:0}
-hr{border:0;border-top:1px solid #343750;margin:18px 0}
-@media(max-width:480px){main{padding:10px}.card{padding:14px}.row{grid-template-columns:1fr}.tools{grid-template-columns:1fr 1fr}}
+small{color:#aaa}
+@media(max-width:500px){.row,.tools{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<header>🎬 HABIB AI VIDEO EDITOR PRO</header>
+<header>
+<h1>Habib AI Video Editor Pro</h1>
+<p>Mobile Video Editing Studio</p>
+</header>
 <main>
-  <section class="card">
-    <h2>आपका वीडियो एडिटर ✨</h2>
-    <div id="stage">
-      <div class="placeholder" id="empty">🎥 अपना वीडियो यहाँ देखें<br><small>पहले वीडियो अपलोड करें</small></div>
-      <video id="video" playsinline hidden></video>
-      <div id="overlay"></div>
-    </div>
-    <label class="filelabel blue" for="videoFile">📁 वीडियो अपलोड करें</label>
-    <input id="videoFile" type="file" accept="video/*">
-    <div class="row">
-      <button id="playBtn">▶ Play</button><button id="pauseBtn" class="gray">⏸ Pause</button>
-    </div>
-    <div id="status" class="status">तैयार है। वीडियो अपलोड करके एडिटिंग शुरू करें।</div>
-  </section>
 
-  <section class="card">
-    <h3>✂️ वीडियो कट / ट्रिम</h3>
-    <label>शुरुआत का समय (सेकंड)</label><input id="trimStart" type="number" min="0" value="0" step="0.1">
-    <label>अंत का समय (सेकंड)</label><input id="trimEnd" type="number" min="0" value="0" step="0.1">
-    <button id="previewTrim" class="gray">ट्रिम का प्रीव्यू</button>
-    <p class="small">एक्सपोर्ट के दौरान चुने गए Start और End के बीच का हिस्सा रिकॉर्ड होगा।</p>
-  </section>
+<section class="card">
+<h2>1. वीडियो अपलोड और प्रीव्यू</h2>
+<label class="filelabel">वीडियो चुनें
+<input id="videoFile" type="file" accept="video/*">
+</label>
+<div id="stage">
+<div class="placeholder" id="placeholder">अपना वीडियो यहाँ अपलोड करें</div>
+<video id="video" playsinline hidden></video>
+<div id="overlay"></div>
+</div>
+<div class="tools" style="margin-top:12px">
+<button onclick="playVideo()">▶ Play</button>
+<button class="secondary" onclick="pauseVideo()">Ⅱ Pause</button>
+</div>
+<label>वीडियो टाइमलाइन</label>
+<input id="seek" type="range" min="0" max="100" value="0">
+<div class="row">
+<div><small>समय: <span id="current">0:00</span></small></div>
+<div><small>कुल समय: <span id="duration">0:00</span></small></div>
+</div>
+<div class="status" id="status">वीडियो अपलोड करने के लिए तैयार।</div>
+</section>
 
-  <section class="card">
-    <h3>🎞️ वीडियो सेटिंग</h3>
-    <label>वीडियो स्पीड</label>
-    <select id="speed"><option value=".5">0.5x Slow</option><option value="1" selected>1x Normal</option><option value="1.5">1.5x</option><option value="2">2x Fast</option></select>
-    <label>वॉल्यूम</label><input id="volume" type="range" min="0" max="1" step=".05" value="1">
-    <label>फिल्टर</label>
-    <select id="filter">
-      <option value="none">Normal</option><option value="grayscale(1)">Black & White</option>
-      <option value="sepia(1)">Sepia</option><option value="contrast(1.4) saturate(1.3)">Vivid</option>
-      <option value="brightness(1.2)">Bright</option><option value="saturate(1.8)">Saturated</option>
-    </select>
-    <label>वीडियो पर टेक्स्ट</label><input id="caption" type="text" placeholder="अपना टेक्स्ट लिखें">
-    <label>टेक्स्ट का आकार</label><input id="textSize" type="range" min="16" max="56" value="28">
-  </section>
+<section class="card">
+<h2>2. वीडियो कट / Trim</h2>
+<label>शुरुआत का समय (सेकंड)</label>
+<input id="trimStart" type="number" min="0" value="0" step="0.1">
+<label>अंत का समय (सेकंड)</label>
+<input id="trimEnd" type="number" min="0" value="0" step="0.1">
+<button onclick="previewTrim()">Trim Preview</button>
+<small>एक्सपोर्ट चुने हुए समय के बीच का वीडियो बनाएगा।</small>
+</section>
 
-  <section class="card">
-    <h3>🎵 बैकग्राउंड म्यूजिक</h3>
-    <label class="filelabel" for="musicFile">म्यूजिक फाइल चुनें</label>
-    <input id="musicFile" type="file" accept="audio/*">
-    <audio id="music" controls style="width:100%;display:none"></audio>
-    <label>म्यूजिक वॉल्यूम</label><input id="musicVolume" type="range" min="0" max="1" step=".05" value=".35">
-    <p class="small">नोट: एक्सपोर्ट में वीडियो का ऑडियो और चुना हुआ म्यूजिक मिलाने की कोशिश की जाएगी। ब्राउज़र/फोन के अनुसार सपोर्ट बदल सकता है।</p>
-  </section>
+<section class="card">
+<h2>3. स्पीड और वॉल्यूम</h2>
+<label>वीडियो स्पीड</label>
+<select id="speed" onchange="changeSpeed()">
+<option value="0.5">0.5x Slow</option>
+<option value="1" selected>1x Normal</option>
+<option value="1.5">1.5x Fast</option>
+<option value="2">2x Fast</option>
+</select>
+<label>वॉल्यूम</label>
+<input id="volume" type="range" min="0" max="1" step="0.05" value="1" oninput="changeVolume()">
+</section>
 
-  <section class="card">
-    <h3>📤 वीडियो एक्सपोर्ट</h3>
-    <label>एक्सपोर्ट क्वालिटी</label>
-    <select id="quality"><option value="720">720p HD</option><option value="1080" selected>1080p Full HD</option><option value="2160">4K Ultra HD</option>
-    </select>
-    <button id="exportBtn" class="green">⬇️ एडिटेड वीडियो एक्सपोर्ट करें</button>
-    <div class="progress"><span id="progress"></span></div>
-    <p class="small">एक्सपोर्ट WebM फॉर्मेट में होगा। 4K आपके मोबाइल और ब्राउज़र की क्षमता पर निर्भर है। रिकॉर्डिंग के समय पेज खुला रखें।</p>
-    <a id="download" hidden style="color:#66e6ff;font-weight:bold" download="habib-edited-video.webm">एडिटेड वीडियो डाउनलोड करें</a>
-  </section>
+<section class="card">
+<h2>4. टेक्स्ट और सबटाइटल</h2>
+<label>वीडियो पर टेक्स्ट लिखें</label>
+<textarea id="textInput" placeholder="यहाँ अपना टेक्स्ट या सबटाइटल लिखें..." oninput="updateText()"></textarea>
+<label>टेक्स्ट का आकार</label>
+<input id="textSize" type="range" min="16" max="52" value="28" oninput="updateText()">
+</section>
 
-  <section class="card">
-    <h3>🤖 AI Tools</h3>
-    <button id="aiVideo">✨ AI Video Generator</button>
-    <button id="aiCaption" class="orange">📝 AI Auto Captions</button>
-    <button id="aiEffects" class="pink">🌟 AI Effects</button>
-    <button id="aiVoice" class="gray">🎙️ AI Voice / Lip Sync</button>
-    <div id="aiInfo" class="status">AI फीचर के लिए आपके सर्वर पर असली AI API/मॉडल जोड़ना जरूरी है। ये बटन अभी डेमो सूचना दिखाते हैं, AI वीडियो नहीं बनाते।</div>
-  </section>
-  <section class="card">
-    <h3>📝 कहानी / स्क्रिप्ट</h3>
-    <textarea id="story" placeholder="अपनी हिंदी कहानी या डायलॉग लिखें..."></textarea>
-    <button id="saveStory" class="gray">कहानी TXT में डाउनलोड करें</button>
-  </section>
-  <p class="small">Habib AI Video Editor Pro • यह एक ब्राउज़र-आधारित एडिटर है। वीडियो आपके डिवाइस पर प्रोसेस होता है। भारी/लंबे वीडियो पर मोबाइल गर्म हो सकता है या एक्सपोर्ट रुक सकता है।</p>
+<section class="card">
+<h2>5. वीडियो फिल्टर</h2>
+<label>फिल्टर चुनें</label>
+<select id="filter" onchange="applyFilter()">
+<option value="none">Original</option>
+<option value="grayscale(1)">Black & White</option>
+<option value="sepia(1)">Sepia</option>
+<option value="brightness(1.3)">Bright</option>
+<option value="contrast(1.4)">High Contrast</option>
+<option value="saturate(1.8)">Color Boost</option>
+</select>
+</section>
+
+<section class="card">
+<h2>6. वीडियो एक्सपोर्ट</h2>
+<label>वीडियो क्वालिटी</label>
+<select id="quality">
+<option value="1280">720p HD</option>
+<option value="1920" selected>1080p Full HD</option>
+<option value="3840">4K Ultra HD</option>
+</select>
+<button onclick="exportVideo()">⬇ Export Video</button>
+<a id="download" hidden style="color:#55bbff;display:block;margin-top:12px">वीडियो डाउनलोड करें</a>
+<small>एक्सपोर्ट WebM फॉर्मेट में होगा। 4K और एक्सपोर्ट की उपलब्धता आपके मोबाइल और ब्राउज़र पर निर्भर है।</small>
+</section>
+
+<section class="card">
+<h2>7. AI फीचर्स</h2>
+<div class="tools">
+<button onclick="aiMessage('AI Video Generator')">AI Video Generator</button>
+<button onclick="aiMessage('AI Auto Captions')">AI Auto Captions</button>
+<button onclick="aiMessage('AI Effects')">AI Effects</button>
+<button onclick="aiMessage('AI Voice / Lip Sync')">AI Voice / Lip Sync</button>
+</div>
+<div class="status">AI फीचर्स चलाने के लिए AI सर्वर और API जोड़ना बाकी है। ये बटन अभी डेमो हैं।</div>
+</section>
+
 </main>
 <script>
-const $=id=>document.getElementById(id);
-const v=$('video'), status=$('status');
-let videoURL='',musicURL='',exportURL='';
-function say(t){status.textContent=t}
-function needVideo(){if(!v.src){say('पहले वीडियो अपलोड करें।');return false}return true}
-$('videoFile').addEventListener('change',e=>{
- const f=e.target.files[0];if(!f)return;
- if(videoURL)URL.revokeObjectURL(videoURL);
- videoURL=URL.createObjectURL(f);v.src=videoURL;v.hidden=false;$('empty').hidden=true;
- v.onloadedmetadata=()=>{$('trimStart').value=0;$('trimEnd').value=v.duration.toFixed(1);say('वीडियो लोड हो गया। अवधि: '+v.duration.toFixed(1)+' सेकंड');};
+const video=document.getElementById('video');
+const fileInput=document.getElementById('videoFile');
+const statusBox=document.getElementById('status');
+let videoURL=null;
+
+function message(t){statusBox.textContent=t}
+function formatTime(s){
+if(!Number.isFinite(s))return "0:00";
+return Math.floor(s/60)+":"+String(Math.floor(s%60)).padStart(2,"0");
+}
+
+fileInput.addEventListener('change',function(){
+const file=this.files[0];
+if(!file)return;
+if(videoURL)URL.revokeObjectURL(videoURL);
+videoURL=URL.createObjectURL(file);
+video.src=videoURL;
+video.hidden=false;
+document.getElementById('placeholder').hidden=true;
+video.load();
+message("वीडियो लोड हो रहा है...");
 });
-$('playBtn').onclick=()=>{if(needVideo())v.play().catch(()=>say('वीडियो चलाने के लिए Play दबाएँ।'))};
-$('pauseBtn').onclick=()=>v.pause();
-$('speed').onchange=()=>v.playbackRate=Number($('speed').value);
-$('volume').oninput=()=>v.volume=Number($('volume').value);
-$('filter').onchange=()=>v.style.filter=$('filter').value;
-$('caption').oninput=()=>{$('overlay').textContent=$('caption').value};
-$('textSize').oninput=()=>{$('overlay').style.fontSize=$('textSize').value+'px'};
-$('previewTrim').onclick=()=>{if(!needVideo())return;const s=Math.max(0,Number($('trimStart').value)||0),e=Number($('trimEnd').value)||v.duration;if(e<=s){say('End समय Start से बड़ा रखें।');return}v.currentTime=s;v.play();const stop=()=>{if(v.currentTime>=e){v.pause();v.removeEventListener('timeupdate',stop)}};v.addEventListener('timeupdate',stop);say('ट्रिम प्रीव्यू चल रहा है।')};
-$('musicFile').onchange=e=>{const f=e.target.files[0];if(!f)return;if(musicURL)URL.revokeObjectURL(musicURL);musicURL=URL.createObjectURL(f);$('music').src=musicURL;$('music').style.display='block';say('म्यूजिक लोड हो गया।')};
-$('saveStory').onclick=()=>{const blob=new Blob([$('story').value],{type:'text/plain;charset=utf-8'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Habib-Story.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)};
-$('aiVideo').onclick=$('aiCaption').onclick=$('aiEffects').onclick=$('aiVoice').onclick=()=>{$('aiInfo').textContent='यह AI फीचर अभी कनेक्ट नहीं है। इसे चलाने के लिए आपके पुराने सर्वर में AI provider की API और सुरक्षित server endpoint जोड़ना होगा। API key इस HTML फाइल में न डालें।'};
-$('exportBtn').onclick=async()=>{
- if(!needVideo())return;
- if(!('MediaRecorder'in window)||!v.captureStream){say('आपका ब्राउज़र इस डिवाइस पर वीडियो एक्सपोर्ट सपोर्ट नहीं करता।');return}
- const start=Math.max(0,Number($('trimStart').value)||0);
- const end=Math.min(v.duration,Number($('trimEnd').value)||v.duration);
- if(end<=start){say('ट्रिम का End समय Start से बड़ा रखें।');return}
- const h=Number($('quality').value),w=Math.round(h*16/9);
- const canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
- const ctx=canvas.getContext('2d');
- const stream=canvas.captureStream(30);
- let audioCtx=null,sourceNode=null,musicNode=null,mixDest=null;
- try{
-   audioCtx=new(window.AudioContext||window.webkitAudioContext)();
-   const srcStream=v.captureStream();
-   const track=srcStream.getAudioTracks()[0];
-   if(track){sourceNode=audioCtx.createMediaStreamSource(new MediaStream([track]));}
-   if(musicURL){const musicEl=$('music');musicEl.currentTime=0;musicNode=audioCtx.createMediaElementSource(musicEl);musicNode.connect(audioCtx.destination);mixDest=audioCtx.createMediaStreamDestination();musicNode.connect(mixDest);if(sourceNode)sourceNode.connect(mixDest);}
-   else if(sourceNode){mixDest=audioCtx.createMediaStreamDestination();sourceNode.connect(mixDest);}
-   if(mixDest)mixDest.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
-   await audioCtx.resume();
- }catch(err){console.warn(err)}
- let mime='video/webm;codecs=vp9';if(!MediaRecorder.isTypeSupported(mime))mime='video/webm';
- let recorder;try{recorder=new MediaRecorder(stream,{mimeType:mime})}catch(e){say('इस ब्राउज़र में एक्सपोर्ट शुरू नहीं हो सका।');return}
- const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
- recorder.onstop=()=>{
-   const blob=new Blob(chunks,{type:mime});if(exportURL)URL.revokeObjectURL(exportURL);exportURL=URL.createObjectURL(blob);
-   $('download').href=exportURL;$('download').hidden=false;$('download').textContent='⬇️ डाउनलोड करें (WebM)';
-   $('progress').style.width='100%';say('एक्सपोर्ट पूरा! नीचे डाउनलोड लिंक दबाएँ।');
-   if(audioCtx)audioCtx.close().catch(()=>{});
- };
- let raf;
- const draw=()=>{
-   if(v.paused||v.ended)return;
-   ctx.filter=$('filter').value;
-   const vw=v.videoWidth||w,vh=v.videoHeight||h,scale=Math.max(w/vw,h/vh),dw=vw*scale,dh=vh*scale;
-   ctx.fillStyle='#000';ctx.fillRect(0,0,w,h);ctx.drawImage(v,(w-dw)/2,(h-dh)/2,dw,dh);
-   ctx.filter='none';
-   const text=$('caption').value;if(text){const fs=Math.round(Number($('textSize').value)*h/720);ctx.font='bold '+fs+'px Arial';ctx.textAlign='center';ctx.lineWidth=Math.max(2,fs/10);ctx.strokeStyle='#000';ctx.fillStyle='#fff';ctx.strokeText(text,w/2,h*.88,w*.9);ctx.fillText(text,w/2,h*.88,w*.9)}
-   $('progress').style.width=Math.min(99,((v.currentTime-start)/(end-start))*100)+'%';
-   if(v.currentTime>=end){v.pause();if(recorder.state==='recording')recorder.stop();cancelAnimationFrame(raf);return}
-   raf=requestAnimationFrame(draw);
- };
- try{
-   v.pause();v.currentTime=start;await new Promise(resolve=>{if(Math.abs(v.currentTime-start)<.05)resolve();else v.onseeked=resolve});
-   v.playbackRate=Number($('speed').value);v.volume=Number($('volume').value);
-   if(musicURL){$('music').currentTime=0;$('music').volume=Number($('musicVolume').value);$('music').play().catch(()=>{});}
-   recorder.start(250);await v.play();draw();say('एक्सपोर्ट चल रहा है। कृपया पेज खुला रखें।');
-   v.onended=()=>{if(recorder.state==='recording')recorder.stop()};
- }catch(err){if(recorder.state==='recording')recorder.stop();say('एक्सपोर्ट में समस्या आई: '+err.message)}
+
+video.addEventListener('loadedmetadata',()=>{
+document.getElementById('duration').textContent=formatTime(video.duration);
+document.getElementById('trimStart').value=0;
+document.getElementById('trimEnd').value=video.duration.toFixed(1);
+document.getElementById('seek').max=video.duration;
+message("वीडियो तैयार है।");
+});
+
+video.addEventListener('timeupdate',()=>{
+document.getElementById('current').textContent=formatTime(video.currentTime);
+document.getElementById('seek').value=video.currentTime;
+});
+
+document.getElementById('seek').addEventListener('input',function(){
+if(video.src)video.currentTime=Number(this.value);
+});
+
+function playVideo(){
+if(!video.src)return message("पहले वीडियो अपलोड करें।");
+const end=Number(document.getElementById('trimEnd').value);
+if(video.currentTime>=end)video.currentTime=Number(document.getElementById('trimStart').value)||0;
+video.play();
+}
+function pauseVideo(){video.pause()}
+function changeSpeed(){video.playbackRate=Number(document.getElementById('speed').value)}
+function changeVolume(){video.volume=Number(document.getElementById('volume').value)}
+function previewTrim(){
+if(!video.src)return message("पहले वीडियो अपलोड करें।");
+const start=Number(document.getElementById('trimStart').value);
+const end=Number(document.getElementById('trimEnd').value);
+if(start<0||end>video.duration||start>=end)return message("Trim समय सही डालें।");
+video.currentTime=start;
+video.play();
+message("Trim Preview शुरू हुआ।");
+}
+function updateText(){
+const overlay=document.getElementById('overlay');
+overlay.textContent=document.getElementById('textInput').value;
+overlay.style.fontSize=document.getElementById('textSize').value+"px";
+}
+function applyFilter(){
+video.style.filter=document.getElementById('filter').value;
+}
+function aiMessage(name){
+message(name+" के लिए AI सर्वर/API कनेक्ट करना बाकी है।");
+}
+
+async function exportVideo(){
+if(!video.src)return message("पहले वीडियो अपलोड करें।");
+if(!window.MediaRecorder||!HTMLCanvasElement.prototype.captureStream)
+return message("आपका ब्राउज़र वीडियो एक्सपोर्ट सपोर्ट नहीं करता।");
+
+const start=Number(document.getElementById('trimStart').value);
+const end=Number(document.getElementById('trimEnd').value);
+if(start<0||end>video.duration||start>=end)
+return message("Trim समय सही डालें।");
+
+const oldTime=video.currentTime;
+const oldRate=video.playbackRate;
+const quality=Number(document.getElementById('quality').value);
+const ratio=video.videoWidth/video.videoHeight||16/9;
+const width=Math.min(quality,video.videoWidth||quality);
+const height=Math.round(width/ratio);
+const canvas=document.createElement('canvas');
+canvas.width=width;
+canvas.height=height;
+const ctx=canvas.getContext('2d');
+const stream=canvas.captureStream(30);
+
+let originalStream=null;
+try{
+if(video.captureStream)originalStream=video.captureStream();
+else if(video.mozCaptureStream)originalStream=video.mozCaptureStream();
+if(originalStream){
+originalStream.getAudioTracks().forEach(track=>stream.addTrack(track));
+}
+}catch(e){}
+
+let mime="video/webm;codecs=vp9";
+if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
+if(!MediaRecorder.isTypeSupported(mime))
+return message("इस ब्राउज़र में WebM एक्सपोर्ट उपलब्ध नहीं है।");
+
+const recorder=new MediaRecorder(stream,{mimeType:mime});
+const chunks=[];
+recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+recorder.onstop=()=>{
+const blob=new Blob(chunks,{type:"video/webm"});
+const url=URL.createObjectURL(blob);
+const link=document.getElementById('download');
+link.href=url;
+link.download="Habib-AI-Video.webm";
+link.hidden=false;
+link.textContent="⬇ आपका वीडियो डाउनलोड करें";
+message("एक्सपोर्ट पूरा हुआ! डाउनलोड लिंक दबाएँ।");
+stream.getTracks().forEach(t=>t.stop());
+if(originalStream)originalStream.getTracks().forEach(t=>t.stop());
+video.pause();
+video.playbackRate=oldRate;
+video.currentTime=oldTime;
 };
+
+function drawFrame(){
+if(video.paused||video.ended)return;
+ctx.filter=document.getElementById('filter').value;
+ctx.drawImage(video,0,0,width,height);
+ctx.filter="none";
+const text=document.getElementById('textInput').value;
+if(text){
+const size=Number(document.getElementById('textSize').value)*width/Math.max(320,video.clientWidth);
+ctx.font="bold "+size+"px Arial";
+ctx.textAlign="center";
+ctx.textBaseline="bottom";
+ctx.lineWidth=3;
+ctx.strokeStyle="black";
+ctx.fillStyle="white";
+ctx.strokeText(text,width/2,height*.88,width*.9);
+ctx.fillText(text,width/2,height*.88,width*.9);
+}
+if(video.currentTime>=end){
+video.pause();
+if(recorder.state==="recording")recorder.stop();
+return;
+}
+requestAnimationFrame(drawFrame);
+}
+
+try{
+video.pause();
+video.currentTime=start;
+await new Promise(resolve=>{
+video.addEventListener('seeked',resolve,{once:true});
+});
+video.playbackRate=oldRate;
+recorder.start();
+await video.play();
+message("वीडियो एक्सपोर्ट हो रहा है। कृपया पेज खुला रखें...");
+requestAnimationFrame(drawFrame);
+}catch(err){
+message("एक्सपोर्ट नहीं हो पाया: "+err.message);
+if(recorder.state==="recording")recorder.stop();
+}
+}
 </script>
 </body>
 </html>
